@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerang Ajaib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Chewy', cursive;
+        }
+
+        .bikini-bg {
+            background-image: url('bikini-bottom-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .conch-shake {
+            animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+        }
+
+        @keyframes shake {
+
+            10%,
+            90% {
+                transform: translate3d(-1px, 0, 0) rotate(-1deg);
+            }
+
+            20%,
+            80% {
+                transform: translate3d(2px, 0, 0) rotate(2deg);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-4px, 0, 0) rotate(-4deg);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(4px, 0, 0) rotate(4deg);
+            }
+        }
+
+        .pull-string {
+            transition: height 0.2s ease-out;
+        }
+
+        .pull-string:active {
+            height: 15rem !important;
+            /* Pulling down effect */
+        }
+
+        /* Bubble animation */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            animation: rise 5s infinite ease-in;
+            z-index: 0;
+        }
+
+        @keyframes rise {
+            0% {
+                bottom: -20px;
+                transform: translateX(0);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                bottom: 100%;
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+        }
+
+        .answer-fade {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bikini-bg h-screen w-screen overflow-hidden text-white select-none flex flex-col items-center justify-center relative">
+
+    <!-- Bubbles Container -->
+    <div id="bubbles" class="absolute inset-0 pointer-events-none"></div>
+
+    <!-- Title -->
+    <h1
+        class="text-6xl md:text-8xl text-yellow-400 drop-shadow-[4px_4px_0_rgba(0,0,0,0.8)] mb-4 z-10 text-center px-4 tracking-wider">
+        KERANG AJAIB
+    </h1>
+
+    <!-- The Conch Shell -->
+    <div class="relative z-10 group cursor-pointer mb-8" id="conchContainer">
+        <div class="relative w-64 h-64 md:w-80 md:h-80 mx-auto transition-transform duration-200">
+            <!-- Glow effect behind shell -->
+            <div class="absolute inset-0 bg-purple-500 blur-3xl opacity-20 rounded-full scale-110"></div>
+
+            <img src="magic-conch.png" alt="Magic Conch" id="conchImg"
+                class="w-full h-full object-contain relative z-20 drop-shadow-2xl hover:scale-105 transition-transform duration-300">
+
+            <!-- Pull String -->
+            <div class="absolute right-[20%] top-[60%] z-10 flex flex-col items-center origin-top cursor-pointer"
+                id="pullStringContainer">
+                <div id="stringLine"
+                    class="w-1 bg-white shadow-md h-16 transition-all duration-200 ease-out origin-top border border-gray-300">
+                </div>
+                <div
+                    class="w-8 h-8 rounded-full border-4 border-white bg-transparent shadow-lg -mt-1 hover:bg-white/20 transition-colors">
+                </div>
+            </div>
+        </div>
+
+        <!-- Speech Bubble (Answer) -->
+        <div id="answerBubble"
+            class="hidden absolute -top-32 left-1/2 -translate-x-1/2 w-72 md:w-96 bg-white text-black p-6 rounded-[2rem] shadow-2xl border-4 border-black z-30 pointer-events-none transform transition-all duration-300 origin-bottom scale-0 opacity-0">
+            <p id="answerText" class="text-3xl md:text-4xl text-center leading-tight font-bold text-purple-900"></p>
+            <!-- Bubble tail -->
+            <div
+                class="absolute -bottom-4 left-1/2 -translate-x-1/2 w-8 h-8 bg-white border-b-4 border-r-4 border-black transform rotate-45">
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="z-10 w-full max-w-md px-4 mt-8">
+        <input type="text" id="questionInput"
+            class="w-full px-6 py-4 rounded-full text-gray-800 text-2xl outline-none border-4 border-purple-500 shadow-xl bg-white/90 focus:bg-white transition-all placeholder-gray-500 text-center"
+            placeholder="Tanyakan sesuatu..." autocomplete="off">
+    </div>
+
+    <p class="text-white/80 mt-8 text-xl z-10 drop-shadow-md text-center px-4">
+        Tarik tali atau klik kerang untuk mendapatkan jawaban!
+    </p>
+
+    <script>
+        const answers = [
+            "Coba tanya lagi.",
+            "Mungkin suatu hari.",
+            "Saya rasa tidak.",
+            "Tidak.",
+            "Ya.",
+            "Hoo.. Tentu saja.",
+            "Mimpi yang indah.",
+            "Lupakan saja.",
+            "Tanyakan pada temanmu.",
+            "Sangat meragukan.",
+            "Pasti!",
+            "Kenapa tidak?",
+            "Jawabannya ada di depanmu.",
+            "Jangan berharap lebih.",
+            "Kurang jelas, ulangi.",
+            "Ikuti kata hatimu.",
+            "Bukan hari ini.",
+            "Tanda-tanda menunjuk 'Ya'.",
+            "Fokus dan tanya lagi.",
+            "Hmm... Menarik.",
+            "Belum saatnya.",
+            "Tunggu sebentar lagi.",
+            "Siapa tahu?",
+            "Jangan menyerah.",
+            "Itu rahasia.",
+            "Tanyakan pada bintang laut.",
+            "Mungkin, jika kamu beruntung.",
+            "Tentu saja tidak.",
+            "Peluangnya kecil.",
+            "Besar kemungkinannya.",
+            "Jangan bodoh.",
+            "Kamu sudah tahu jawabannya.",
+            "Kocak sekali.",
+            "Serius nanya itu?",
+            "Cari hobi lain.",
+            "Tidur saja.",
+            "Makan krabby patty dulu.",
+            "Tanyakan pada Squidward.",
+            "Patrick lebih tahu.",
+            "Saya sedang istirahat.",
+            "Tidak sekarang.",
+            "Iya, tapi bohong.",
+            "Hahaha... Tidak.",
+            "Masa depan berkabut.",
+            "Lihat ke cermin.",
+            "Tanya lagi besok.",
+            "Mungkin tahun depan.",
+            "Jangan ragu.",
+            "Sangat mungkin.",
+            "Tidak mungkin.",
+            "Jauhi itu.",
+            "Kejar terus!",
+            "Wumbo.",
+            "Tentu, kenapa tidak?",
+            "Silakan dicoba.",
+            "Awas bahaya.",
+            "Sangat aman.",
+            "Coba pikirkan lagi.",
+            "Mungkin itu takdir.",
+            "Tidak ada harapan."
+        ];
+
+        const conchImg = document.getElementById('conchImg');
+        const pullStringContainer = document.getElementById('pullStringContainer');
+        const stringLine = document.getElementById('stringLine');
+        const answerBubble = document.getElementById('answerBubble');
+        const answerText = document.getElementById('answerText');
+        const questionInput = document.getElementById('questionInput');
+        const conchContainer = document.getElementById('conchContainer');
+
+        let isAnswering = false;
+
+        function askConch() {
+            if (isAnswering) return;
+
+            const question = questionInput.value.trim();
+            if (!question) {
+                alert("Tolong tanyakan sesuatu dulu!");
+                return;
+            }
+
+            isAnswering = true;
+            answerBubble.classList.add('hidden', 'scale-0', 'opacity-0');
+
+            // Pull string animation logic
+            stringLine.style.height = '15rem'; // Pull down
+
+            setTimeout(() => {
+                stringLine.style.height = '4rem'; // Snap back
+
+                // Shake effect on snap back
+                conchImg.classList.add('conch-shake');
+
+                // Wait for shake to finish then show answer
+                setTimeout(() => {
+                    conchImg.classList.remove('conch-shake');
+                    showAnswer();
+                }, 500);
+
+            }, 200);
+        }
+
+        function showAnswer() {
+            const randomAnswer = answers[Math.floor(Math.random() * answers.length)];
+            answerText.innerText = randomAnswer;
+
+            answerBubble.classList.remove('hidden');
+            // Trigger reflow
+            void answerBubble.offsetWidth;
+            answerBubble.classList.remove('scale-0', 'opacity-0');
+
+            isAnswering = false;
+        }
+
+        // Event Listeners
+        pullStringContainer.addEventListener('mousedown', askConch);
+        conchImg.addEventListener('click', askConch);
+
+        // Also allow Enter key
+        questionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') askConch();
+        });
+
+        // Bubble Background Generator
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = Math.random() * 40 + 10;
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}vw`;
+            bubble.style.animationDuration = `${Math.random() * 5 + 5}s`;
+
+            document.getElementById('bubbles').appendChild(bubble);
+
+            setTimeout(() => {
+                bubble.remove();
+            }, 10000);
+        }
+
+        setInterval(createBubble, 500);
+
+    </script>
+</body>
+
+</html>
